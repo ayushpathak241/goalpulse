@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GoalPulse Planner</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy-block">
+          <p class="eyebrow">AI Planner For Focus, Habits, And Events</p>
+          <h1>GoalPulse</h1>
+          <p class="hero-copy">
+            Plan your day like a to-do app, schedule events, maintain habits, and track how consistently you follow through over the past week.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button id="seedButton" class="primary-button" type="button">Load sample data</button>
+          <div class="mini-stat">
+            <span>High Priority Open</span>
+            <strong id="highPriorityOpenCount">0</strong>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard-grid">
+        <section class="panel calendar-panel">
+          <div class="section-title compact-title">
+            <div>
+              <h2 id="monthLabel">Month</h2>
+              <p>Live monthly calendar with current item count on each day.</p>
+            </div>
+            <div class="today-progress">
+              <span>Today</span>
+              <strong id="todayProgress">0 / 0 done</strong>
+            </div>
+          </div>
+          <div class="calendar-weekdays">
+            <span>Sun</span>
+            <span>Mon</span>
+            <span>Tue</span>
+            <span>Wed</span>
+            <span>Thu</span>
+            <span>Fri</span>
+            <span>Sat</span>
+          </div>
+          <div id="calendarGrid" class="calendar-grid"></div>
+        </section>
+
+        <section class="panel composer-panel">
+          <div class="section-title">
+            <h2>Add Planner Item</h2>
+            <p>Tasks are for today by default. Events need schedule. Habits repeat automatically.</p>
+          </div>
+          <form id="itemForm" class="item-form">
+            <div class="form-grid">
+              <label>
+                Type
+                <select id="itemKind" name="itemKind">
+                  <option value="TASK">TASK</option>
+                  <option value="HABIT">HABIT</option>
+                  <option value="EVENT">EVENT</option>
+                </select>
+              </label>
+              <label id="priorityField">
+                Priority
+                <select id="priority" name="priority">
+                  <option value="high">High</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </label>
+              <label class="full-span">
+                Title
+                <input id="title" name="title" type="text" placeholder="Finish geography notes">
+              </label>
+              <label class="full-span">
+                Notes
+                <textarea id="details" name="details" rows="4" placeholder="Optional details or reminder"></textarea>
+              </label>
+              <label id="dateField">
+                Event Date
+                <input id="scheduledDate" name="scheduledDate" type="date">
+              </label>
+              <label id="timeField">
+                Event Time
+                <input id="scheduledTime" name="scheduledTime" type="time">
+              </label>
+              <label id="repeatField">
+                Habit Frequency
+                <select id="repeatFrequency" name="repeatFrequency">
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                </select>
+              </label>
+            </div>
+            <button type="submit" class="primary-button">Save Item</button>
+          </form>
+        </section>
+
+        <section class="panel score-panel">
+          <div class="section-title">
+            <h2>AI Insight Scores</h2>
+            <p>Visual summary of weekly completion consistency, category drift, and planning deviation.</p>
+          </div>
+          <div class="score-orbit">
+            <article id="stabilityRing" class="score-ring score-stability">
+              <div class="score-ring-core">
+                <span>Stability</span>
+                <strong id="stabilityScore">0</strong>
+              </div>
+            </article>
+            <article id="driftRing" class="score-ring score-drift">
+              <div class="score-ring-core">
+                <span>Drift</span>
+                <strong id="driftScore">0</strong>
+              </div>
+            </article>
+            <article id="deviationRing" class="score-ring score-deviation">
+              <div class="score-ring-core">
+                <span>Deviation</span>
+                <strong id="deviationScore">0</strong>
+              </div>
+            </article>
+          </div>
+          <div class="summary-box">
+            <p><span>Primary intent:</span> <strong id="primaryIntent">unknown</strong></p>
+            <p><span>Active focus:</span> <strong id="activeGoal">No focus item</strong></p>
+            <p><span>Total items:</span> <strong id="entryCount">0</strong></p>
+          </div>
+        </section>
+
+        <section class="panel chart-panel">
+          <div class="section-title"><h2>Model signals</h2><p>Daily completion clusters and the current completion estimate method.</p></div>
+          <div id="modelSignals" class="summary-box"></div>
+        </section>
+
+        <section class="panel today-panel">
+          <div class="section-title">
+            <h2>Today</h2>
+            <p>Open tasks and habits due today.</p>
+          </div>
+          <div id="todayList" class="planner-list empty-state">No items for today.</div>
+        </section>
+
+        <section class="panel completed-panel">
+          <div class="section-title">
+            <h2>Completed</h2>
+            <p>Use the checkbox here to revert items marked done by mistake.</p>
+          </div>
+          <div id="completedList" class="planner-list empty-state">No completed items yet.</div>
+        </section>
+
+        <section class="panel habits-panel">
+          <div class="section-title">
+            <h2>Habits</h2>
+            <p>Repeated routines with daily, weekly, or monthly cadence.</p>
+          </div>
+          <div id="habitList" class="planner-list empty-state">No habits yet.</div>
+        </section>
+
+        <section class="panel events-panel">
+          <div class="section-title">
+            <h2>Upcoming Events</h2>
+            <p>Scheduled commitments with date and time.</p>
+          </div>
+          <div id="eventList" class="planner-list empty-state">No events scheduled.</div>
+        </section>
+
+        <section class="panel alerts-panel">
+          <div class="section-title">
+            <h2>Deviation Alerts</h2>
+            <p>Shown when an item is logged that conflicts with your current focus, not when it is later marked done.</p>
+          </div>
+          <div id="alertsList" class="stack-list empty-state">No alerts yet.</div>
+        </section>
+
+        <section class="panel chart-panel">
+          <div class="section-title">
+            <h2>Past 7 Days</h2>
+            <p>Line graph of daily focus level percentage based on tasks completed vs tasks entered.</p>
+          </div>
+          <div id="chart" class="chart empty-state">Weekly graph will appear after items are added.</div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+  </body>
+  </html>
