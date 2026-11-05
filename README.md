@@ -43,7 +43,7 @@ python -m pip install -r requirements.txt
 python run.py
 ```
 
-Open <http://127.0.0.1:5000>. Use **Load sample data** to populate a demo timeline. The app creates `instance/goalpulse.db` on first start. Run `pytest -q`, `python scripts/evaluate.py`, or `python scripts/plot_intents.py` from the project root.
+Open <http://127.0.0.1:5000>. On an empty planner, use **Load demo data** to populate a clearly labelled sample timeline. The app creates `instance/goalpulse.db` on first start. Run `pytest -q`, `python scripts/evaluate.py`, or `python scripts/plot_intents.py` from the project root.
 
 ## Run with Docker
 
@@ -65,7 +65,7 @@ All API responses use `{ "ok": boolean, "data": object|null, "error": string|nul
 | POST | `/api/items` | Create a task, habit, or event |
 | PATCH | `/api/items/{id}` | Change `is_completed` and/or `priority` |
 | DELETE | `/api/items/{id}` | Delete an item |
-| POST | `/api/seed` | Replace current items with a small sample timeline |
+| POST | `/api/seed` | Add a sample timeline when the planner is empty |
 
 Examples:
 

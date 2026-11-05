@@ -21,10 +21,10 @@ const scoreTargets = {
   deviation: document.getElementById("deviationScore"),
 };
 
-const scoreRings = {
-  stability: document.getElementById("stabilityRing"),
-  drift: document.getElementById("driftRing"),
-  deviation: document.getElementById("deviationRing"),
+const scoreBars = {
+  stability: document.getElementById("stabilityBar"),
+  drift: document.getElementById("driftBar"),
+  deviation: document.getElementById("deviationBar"),
 };
 
 const summaryTargets = {
@@ -93,13 +93,13 @@ function itemCard(item, options = {}) {
   return `
     <article class="planner-card ${item.is_completed ? "completed" : ""}">
       <div class="planner-top">
-        <label class="checkbox-pill">
+        <label class="completion-control">
           <input type="checkbox" data-action="complete" data-id="${item.id}" ${item.is_completed ? "checked" : ""}>
           <span>${item.is_completed ? "Done" : "Open"}</span>
         </label>
-        <div class="pill-row">
-          <span class="pill ${item.item_kind.toLowerCase()}">${item.item_kind}</span>
-          ${item.item_kind !== "HABIT" ? `<span class="priority-badge ${item.priority}">${item.priority}</span>` : ""}
+        <div class="item-labels">
+          <span class="item-kind">${item.item_kind}</span>
+          ${item.item_kind !== "HABIT" ? `<span class="priority-label ${item.priority}">${item.priority} priority</span>` : ""}
           <button class="delete-button" data-action="delete" data-id="${item.id}" type="button">Delete</button>
         </div>
       </div>
@@ -237,9 +237,10 @@ function renderCalendar(month) {
     .join("");
 }
 
-function setRing(target, score, color, faded) {
-  const angle = Math.max(0, Math.min(100, score)) * 3.6;
-  target.style.background = `conic-gradient(${color} ${angle}deg, ${faded} ${angle}deg 360deg)`;
+function setScoreBar(target, score) {
+  const value = Math.max(0, Math.min(100, score));
+  target.style.width = `${value}%`;
+  target.parentElement.setAttribute("aria-valuenow", value);
 }
 
 function renderDashboard(payload) {
@@ -253,18 +254,19 @@ function renderDashboard(payload) {
   renderAlerts(analysis.alerts);
   renderChart(analysis.timeline_points);
 
-  scoreTargets.stability.textContent = analysis.scores.stability;
-  scoreTargets.drift.textContent = analysis.scores.drift;
-  scoreTargets.deviation.textContent = analysis.scores.deviation;
-  setRing(scoreRings.stability, analysis.scores.stability, "#1f7358", "rgba(31, 115, 88, 0.14)");
-  setRing(scoreRings.drift, analysis.scores.drift, "#bd7a24", "rgba(189, 122, 36, 0.14)");
-  setRing(scoreRings.deviation, analysis.scores.deviation, "#bc4c39", "rgba(188, 76, 57, 0.14)");
+  scoreTargets.stability.textContent = `${analysis.scores.stability}%`;
+  scoreTargets.drift.textContent = `${analysis.scores.drift}%`;
+  scoreTargets.deviation.textContent = `${analysis.scores.deviation}%`;
+  setScoreBar(scoreBars.stability, analysis.scores.stability);
+  setScoreBar(scoreBars.drift, analysis.scores.drift);
+  setScoreBar(scoreBars.deviation, analysis.scores.deviation);
 
   summaryTargets.primaryIntent.textContent = analysis.summary.primary_category;
   summaryTargets.activeGoal.textContent = analysis.summary.stated_goal || "No focus item";
   summaryTargets.entryCount.textContent = analysis.summary.entry_count;
   summaryTargets.todayProgress.textContent = `${planner.stats.today_completed} / ${planner.stats.today_total} done`;
   summaryTargets.highPriorityOpenCount.textContent = planner.stats.high_priority_open;
+  seedButton.hidden = payload.items.length > 0;
   const clusterRows = (analysis.clusters?.clusters || []).map((day) => `${escapeHtml(day.label)}: ${escapeHtml(day.cluster)}`).join(" · ") || "No daily data yet";
   const predictions = Object.entries(analysis.predictions || {}).map(([id, value]) => {
     const item = payload.items.find((entry) => String(entry.id) === id);
@@ -365,6 +367,7 @@ seedButton.addEventListener("click", async () => {
   const response = await fetch("/api/seed", { method: "POST" });
   const payload = await response.json();
   if (response.ok && payload.ok) renderDashboard(payload.data);
+  else window.alert(payload.error || "Could not load demo data.");
 });
 
 syncFormVisibility();

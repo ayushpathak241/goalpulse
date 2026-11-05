@@ -10,16 +10,15 @@
     <div class="page-shell">
       <header class="hero">
         <div class="hero-copy-block">
-          <p class="eyebrow">AI Planner For Focus, Habits, And Events</p>
           <h1>GoalPulse</h1>
           <p class="hero-copy">
-            Plan your day like a to-do app, schedule events, maintain habits, and track how consistently you follow through over the past week.
+            Plan tasks, habits, and events. Review weekly completion, focus drift, and task estimates from your own activity.
           </p>
         </div>
         <div class="hero-actions">
-          <button id="seedButton" class="primary-button" type="button">Load sample data</button>
+          <button id="seedButton" class="secondary-button" type="button">Load demo data</button>
           <div class="mini-stat">
-            <span>High Priority Open</span>
+            <span>Open high-priority items</span>
             <strong id="highPriorityOpenCount">0</strong>
           </div>
         </div>
@@ -30,7 +29,7 @@
           <div class="section-title compact-title">
             <div>
               <h2 id="monthLabel">Month</h2>
-              <p>Live monthly calendar with current item count on each day.</p>
+              <p>Scheduled items by day.</p>
             </div>
             <div class="today-progress">
               <span>Today</span>
@@ -51,8 +50,8 @@
 
         <section class="panel composer-panel">
           <div class="section-title">
-            <h2>Add Planner Item</h2>
-            <p>Tasks are for today by default. Events need schedule. Habits repeat automatically.</p>
+            <h2>Add an item</h2>
+            <p>Tasks are due today. Events need a date and time. Habits repeat on a schedule.</p>
           </div>
           <form id="itemForm" class="item-form">
             <div class="form-grid">
@@ -103,27 +102,30 @@
 
         <section class="panel score-panel">
           <div class="section-title">
-            <h2>AI Insight Scores</h2>
-            <p>Visual summary of weekly completion consistency, category drift, and planning deviation.</p>
+            <h2>Weekly focus scores</h2>
+            <p>Completion stability, category drift, and conflict deviation. Each score ranges from 0 to 100.</p>
           </div>
-          <div class="score-orbit">
-            <article id="stabilityRing" class="score-ring score-stability">
-              <div class="score-ring-core">
+          <div class="score-list">
+            <article class="score-card">
+              <div class="score-value">
                 <span>Stability</span>
                 <strong id="stabilityScore">0</strong>
               </div>
+              <div class="score-track" role="progressbar" aria-label="Stability score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="stabilityBar"></span></div>
             </article>
-            <article id="driftRing" class="score-ring score-drift">
-              <div class="score-ring-core">
+            <article class="score-card">
+              <div class="score-value">
                 <span>Drift</span>
                 <strong id="driftScore">0</strong>
               </div>
+              <div class="score-track" role="progressbar" aria-label="Drift score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="driftBar"></span></div>
             </article>
-            <article id="deviationRing" class="score-ring score-deviation">
-              <div class="score-ring-core">
+            <article class="score-card">
+              <div class="score-value">
                 <span>Deviation</span>
                 <strong id="deviationScore">0</strong>
               </div>
+              <div class="score-track" role="progressbar" aria-label="Deviation score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="deviationBar"></span></div>
             </article>
           </div>
           <div class="summary-box">
@@ -133,8 +135,8 @@
           </div>
         </section>
 
-        <section class="panel chart-panel">
-          <div class="section-title"><h2>Model signals</h2><p>Daily completion clusters and the current completion estimate method.</p></div>
+        <section class="panel model-panel">
+          <div class="section-title"><h2>Task analysis</h2><p>Intent categories, completion estimates, and daily patterns from your planner history.</p></div>
           <div id="modelSignals" class="summary-box"></div>
         </section>
 
@@ -149,7 +151,7 @@
         <section class="panel completed-panel">
           <div class="section-title">
             <h2>Completed</h2>
-            <p>Use the checkbox here to revert items marked done by mistake.</p>
+            <p>Mark an item open to undo its completion.</p>
           </div>
           <div id="completedList" class="planner-list empty-state">No completed items yet.</div>
         </section>
@@ -173,7 +175,7 @@
         <section class="panel alerts-panel">
           <div class="section-title">
             <h2>Deviation Alerts</h2>
-            <p>Shown when an item is logged that conflicts with your current focus, not when it is later marked done.</p>
+            <p>Alerts flag logged items that conflict with the current focus.</p>
           </div>
           <div id="alertsList" class="stack-list empty-state">No alerts yet.</div>
         </section>
@@ -181,7 +183,7 @@
         <section class="panel chart-panel">
           <div class="section-title">
             <h2>Past 7 Days</h2>
-            <p>Line graph of daily focus level percentage based on tasks completed vs tasks entered.</p>
+            <p>Daily task completion rate. Empty days are shown as zero.</p>
           </div>
           <div id="chart" class="chart empty-state">Weekly graph will appear after items are added.</div>
         </section>

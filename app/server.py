@@ -108,6 +108,9 @@ class GoalPulseHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:  # noqa: N802
         path = urlparse(self.path).path
         if path == "/api/seed":
+            if fetch_items():
+                self._send_json({"ok": False, "data": None, "error": "Demo data can only be loaded into an empty planner"}, HTTPStatus.CONFLICT)
+                return
             clear_items()
             for title, kind, priority, done in [("Revise database notes", "TASK", "high", True), ("Morning run", "HABIT", "medium", False), ("Call family", "TASK", "low", False)]:
                 insert_item(_serialize_item({"title": title, "item_kind": kind, "priority": priority, "is_completed": done}))
