@@ -1,0 +1,10 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.cache/
+.coverage
+instance/*.db
+instance/*.db-*
+*.egg-info/
