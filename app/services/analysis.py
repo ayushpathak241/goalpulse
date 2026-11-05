@@ -100,7 +100,7 @@ def _active_focus_item(items: list[dict], primary_category: str) -> dict | None:
 def _weekly_score_summary(items: list[dict]) -> tuple[int, int]:
     weekly = weekly_progress(items)
     rates = [point["rate"] for point in weekly if point["entered"] > 0]
-    completion_stability = round(_safe_mean(rates)) if rates else 0
+    completion_stability = score_stability(rates)
 
     week_items = _recent_items(items)
     primary = _primary_category(week_items)
@@ -108,7 +108,7 @@ def _weekly_score_summary(items: list[dict]) -> tuple[int, int]:
         drift = 0
     else:
         aligned = [item for item in week_items if item["category"] == primary]
-        drift = round((1 - (len(aligned) / len(week_items))) * 100) if week_items else 0
+        drift = score_drift(len(aligned), len(week_items))
     return completion_stability, drift
 
 
@@ -284,7 +284,7 @@ def analyze_timeline(items: list[dict]) -> dict:
             )
             deviation_values.append(90 if severity == "high" else 65)
 
-    deviation = round(_safe_mean(deviation_values)) if deviation_values else 0
+    deviation = score_deviation(deviation_values)
 
     timeline_points = _timeline_points(items)
     clusters = cluster_productivity_days(timeline_points)
