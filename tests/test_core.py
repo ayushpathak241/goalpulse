@@ -81,6 +81,19 @@ def test_post_validation_errors(payload, message):
         _validate_payload(payload)
 
 
+@pytest.mark.parametrize("kind", ["TASK", "HABIT"])
+def test_post_accepts_empty_hidden_schedule_fields(kind):
+    payload = {"title": "Finish assignment", "item_kind": kind, "scheduled_date": "", "scheduled_time": ""}
+    cleaned = _validate_payload(payload)
+    assert "scheduled_date" not in cleaned
+    assert "scheduled_time" not in cleaned
+
+
+def test_event_still_requires_date_and_time():
+    with pytest.raises(ValueError, match="scheduled_date and scheduled_time"):
+        _validate_payload({"title": "Team meeting", "item_kind": "EVENT", "scheduled_date": "", "scheduled_time": ""})
+
+
 def test_patch_validation_errors():
     with pytest.raises(ValueError, match="boolean"):
         _validate_payload({"is_completed": "yes"}, patch=True)

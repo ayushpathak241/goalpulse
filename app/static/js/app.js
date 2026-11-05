@@ -5,6 +5,10 @@ const dateField = document.getElementById("dateField");
 const timeField = document.getElementById("timeField");
 const repeatField = document.getElementById("repeatField");
 const seedButton = document.getElementById("seedButton");
+const formMessage = document.getElementById("formMessage");
+const titleInput = document.getElementById("title");
+const scheduledDateInput = document.getElementById("scheduledDate");
+const scheduledTimeInput = document.getElementById("scheduledTime");
 
 const calendarGrid = document.getElementById("calendarGrid");
 const alertsList = document.getElementById("alertsList");
@@ -291,6 +295,8 @@ function syncFormVisibility() {
   dateField.style.display = isEvent ? "grid" : "none";
   timeField.style.display = isEvent ? "grid" : "none";
   repeatField.style.display = isHabit ? "grid" : "none";
+  scheduledDateInput.required = isEvent;
+  scheduledTimeInput.required = isEvent;
 }
 
 async function patchItem(id, body) {
@@ -330,6 +336,8 @@ document.addEventListener("click", async (event) => {
 
 itemForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+  formMessage.hidden = true;
+  formMessage.textContent = "";
 
   const kind = document.getElementById("itemKind").value;
   const payload = {
@@ -337,29 +345,48 @@ itemForm.addEventListener("submit", async (event) => {
     title: document.getElementById("title").value.trim(),
     details: document.getElementById("details").value.trim(),
     priority: kind === "HABIT" ? "medium" : document.getElementById("priority").value,
-    scheduled_date: document.getElementById("scheduledDate").value,
-    scheduled_time: document.getElementById("scheduledTime").value,
-    repeat_frequency: document.getElementById("repeatFrequency").value,
   };
+  if (kind === "EVENT") {
+    payload.scheduled_date = scheduledDateInput.value;
+    payload.scheduled_time = scheduledTimeInput.value;
+  }
+  if (kind === "HABIT") {
+    payload.repeat_frequency = document.getElementById("repeatFrequency").value;
+  }
 
   if (!payload.title) {
+    formMessage.textContent = "Enter a title before saving.";
+    formMessage.hidden = false;
     return;
   }
 
-  const response = await fetch("/api/items", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  const responsePayload = await response.json();
-  if (!response.ok) {
-    return;
-  }
+  const saveButton = itemForm.querySelector('[type="submit"]');
+  saveButton.disabled = true;
+  saveButton.textContent = "Saving...";
+  try {
+    const response = await fetch("/api/items", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const responsePayload = await response.json();
+    if (!response.ok || !responsePayload.ok) {
+      formMessage.textContent = responsePayload.error || "The item could not be saved.";
+      formMessage.hidden = false;
+      return;
+    }
 
-  itemForm.reset();
-  itemKind.value = "TASK";
-  syncFormVisibility();
-  renderDashboard(responsePayload.data.dashboard);
+    itemForm.reset();
+    itemKind.value = "TASK";
+    syncFormVisibility();
+    renderDashboard(responsePayload.data.dashboard);
+  } catch (error) {
+    formMessage.textContent = "Could not reach GoalPulse. Check that the server is running, then try again.";
+    formMessage.hidden = false;
+  } finally {
+    saveButton.disabled = false;
+    saveButton.textContent = "Save Item";
+  }
 });
 
 itemKind.addEventListener("change", syncFormVisibility);

@@ -81,8 +81,10 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 button { min-height: 40px; padding: 8px 13px; border: 1px solid var(--green); border-radius: 3px; cursor: pointer; }
 button:hover { background: #204d3b; color: #fff; }
 .primary-button { justify-self: start; background: var(--green); color: #fff; }
+.primary-button:disabled { cursor: wait; background: #59675f; }
 .secondary-button { background: #fff; color: var(--green); }
 .secondary-button:hover { background: var(--green-light); color: var(--green); }
+.form-message { margin: 0; color: var(--red); font-size: 0.9rem; }
 
 .score-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .score-card { padding: 12px; border: 1px solid var(--line); }

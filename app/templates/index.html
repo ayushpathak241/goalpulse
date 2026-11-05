@@ -73,11 +73,11 @@
               </label>
               <label class="full-span">
                 Title
-                <input id="title" name="title" type="text" placeholder="Finish geography notes">
+                <input id="title" name="title" type="text" maxlength="120" required placeholder="Finish geography notes">
               </label>
               <label class="full-span">
                 Notes
-                <textarea id="details" name="details" rows="4" placeholder="Optional details or reminder"></textarea>
+                <textarea id="details" name="details" rows="4" maxlength="1000" placeholder="Optional details or reminder"></textarea>
               </label>
               <label id="dateField">
                 Event Date
@@ -97,6 +97,7 @@
               </label>
             </div>
             <button type="submit" class="primary-button">Save Item</button>
+            <p id="formMessage" class="form-message" role="alert" hidden></p>
           </form>
         </section>
 

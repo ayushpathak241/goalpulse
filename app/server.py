@@ -34,6 +34,7 @@ def _validate_payload(payload: object, *, patch: bool = False) -> dict:
         if "priority" in payload and (not isinstance(payload["priority"], str) or payload["priority"] not in {"low", "medium", "high"}):
             raise ValueError("priority must be low, medium, or high")
         return payload
+    payload = dict(payload)
     allowed = {"title", "item_kind", "details", "priority", "is_completed", "scheduled_date", "scheduled_time", "repeat_frequency"}
     unknown = set(payload) - allowed
     if unknown:
@@ -56,6 +57,10 @@ def _validate_payload(payload: object, *, patch: bool = False) -> dict:
         raise ValueError("is_completed must be a boolean")
     if "repeat_frequency" in payload and (not isinstance(payload["repeat_frequency"], str) or payload["repeat_frequency"] not in {"daily", "weekly", "monthly"}):
         raise ValueError("repeat_frequency must be daily, weekly, or monthly")
+    # Forms commonly submit empty values for controls that are hidden by item type.
+    for key in ("scheduled_date", "scheduled_time"):
+        if payload.get(key) == "":
+            payload.pop(key)
     for key in ("scheduled_date",):
         if key in payload:
             if not isinstance(payload[key], str):
