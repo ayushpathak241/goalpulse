@@ -13,7 +13,7 @@ GoalPulse is a daily planning dashboard that classifies task intent, tracks comp
 
 ## Stack
 
-Python 3.12, scikit-learn, Pandas, NumPy, TextBlob, SQLite, Python's built-in HTTP server, HTML/CSS, vanilla JavaScript, pytest, and Docker. Matplotlib is used by `scripts/plot_intents.py` to save the PCA visualization.
+Python 3.9 or newer, scikit-learn, Pandas, NumPy, TextBlob, SQLite, Python's built-in HTTP server, HTML/CSS, vanilla JavaScript, pytest, and Docker. Matplotlib is used by `scripts/plot_intents.py` to save the PCA visualization.
 
 ## Architecture
 
