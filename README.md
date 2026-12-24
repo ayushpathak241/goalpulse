@@ -86,7 +86,9 @@ The parameterized `weekly_intent_counts(start_date, end_date)` query in `app/db.
 
 Run `python scripts/evaluate.py` to reproduce the stratified 80/20 holdout and five-fold training-set cross-validation. The script prints accuracy, macro-F1, class precision/recall/F1, and the confusion matrix, and writes `reports/metrics.json` and `reports/model_comparison.json`.
 
-**Measured results (seed 42, 50-row holdout):** Logistic Regression achieved **1.0000 accuracy and macro-F1**; the majority baseline achieved **0.2000 accuracy and 0.0667 macro-F1**. Logistic Regression precision, recall, and F1 were each 1.00 for all five classes on this holdout. Its confusion matrix has 10 correct predictions per class and zero off-diagonal errors (labels: fitness, other, personal, social, study).
+**These scores overstate real-world accuracy.** The 250 rows are 75 core phrases wrapped in filler words, so a random split puts the same phrase in both training and test. When whole phrases are held out (`GroupKFold`), Logistic Regression scores **0.24 accuracy and macro-F1**, close to the 0.20 majority baseline. The model has not been validated on real task titles. To test it on your own, add `text,label` rows to `data/real_tasks.csv` and run the script.
+
+Random-split results (seed 42), shown for model comparison only:
 
 | Model | Holdout accuracy | Holdout macro-F1 | 5-fold CV accuracy | 5-fold CV macro-F1 |
 |---|---:|---:|---:|---:|
@@ -97,7 +99,7 @@ Run `python scripts/evaluate.py` to reproduce the stratified 80/20 holdout and f
 | Decision Tree | 0.7600 | 0.7631 | 0.6050 | 0.6091 |
 | Random Forest | 0.8400 | 0.8394 | 0.7550 | 0.7592 |
 
-Logistic Regression remains the production model because the holdout results tie for the best observed scores and the app needs class probabilities for its confidence threshold; Linear SVM's higher cross-validation score is evidence to revisit with a representative dataset. The perfect holdout score is a sign of how separable these templated synthetic examples are, not evidence of real-world intent accuracy.
+Logistic Regression is the production model because the app needs class probabilities for its confidence threshold.
 
 ## Limitations and future work
 

@@ -1,4 +1,10 @@
 {
+  "phrase_held_out": {
+    "unique_phrases": 75,
+    "n": 250,
+    "accuracy": 0.244,
+    "macro_f1": 0.2424
+  },
   "dataset": {
     "rows": 250,
     "class_counts": {

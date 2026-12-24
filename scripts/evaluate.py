@@ -1,5 +1,6 @@
 """Reproducible intent model comparison and Logistic Regression evaluation."""
 import json
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -9,7 +10,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
-from sklearn.model_selection import StratifiedKFold, cross_validate, train_test_split
+from sklearn.model_selection import GroupKFold, StratifiedKFold, cross_val_predict, cross_validate, train_test_split
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
@@ -18,6 +19,18 @@ from sklearn.tree import DecisionTreeClassifier
 
 ROOT = Path(__file__).resolve().parents[1]
 SEED = 42
+# The synthetic rows are 75 core phrases wrapped in filler words; strip the wrappers to group them.
+PREFIX = r"^(today i need to|remember to|make time to|before bedtime,|my plan is to|i want to|this afternoon,|please help me|i should|add a task to)\s+"
+SUFFIX = r"\s+(today|on my own|tomorrow morning|before lunch|with a clear plan|for an hour|after work|and track progress|before friday|this evening)$"
+REAL = ROOT / "data" / "real_tasks.csv"
+
+
+def core_phrase(text):
+    return re.sub(SUFFIX, "", re.sub(PREFIX, "", text.lower()))
+
+
+def scores(y_true, y_pred):
+    return {"n": len(y_true), "accuracy": round(float(accuracy_score(y_true, y_pred)), 4), "macro_f1": round(float(f1_score(y_true, y_pred, average="macro")), 4)}
 
 
 def model_pipeline(model):
@@ -54,12 +67,23 @@ def main():
     prod.fit(x_train, y_train)
     predictions = prod.predict(x_test)
     labels = sorted(data.label.unique())
+    groups = data.text.map(core_phrase)
+    held_out = cross_val_predict(model_pipeline(models["Logistic Regression"]), data.text, data.label, cv=GroupKFold(5), groups=groups)
     report = {
+        "phrase_held_out": {"unique_phrases": int(groups.nunique()), **scores(data.label, held_out)},
         "dataset": {"rows": len(data), "class_counts": data.label.value_counts().sort_index().to_dict(), "synthetic": True},
         "split": {"test_size": 0.2, "random_state": SEED, "stratified": True, "cv_folds": 5},
         "logistic_regression": {"accuracy": round(float(accuracy_score(y_test, predictions)), 4), "per_class": classification_report(y_test, predictions, labels=labels, output_dict=True, zero_division=0), "confusion_matrix": confusion_matrix(y_test, predictions, labels=labels).tolist(), "labels": labels},
         "majority_baseline": {"accuracy": round(float(accuracy_score(y_test, baseline_pred)), 4), "macro_f1": round(float(f1_score(y_test, baseline_pred, average="macro")), 4)},
     }
+    if REAL.exists():
+        real = pd.read_csv(REAL).dropna()
+        if len(real):
+            everything = model_pipeline(models["Logistic Regression"]).fit(data.text, data.label)
+            report["real_tasks"] = scores(real.label, everything.predict(real.text))
+    for key in ("phrase_held_out", "real_tasks"):
+        if key in report:
+            print(f"{key}: {report[key]}")
     (ROOT / "reports").mkdir(exist_ok=True)
     (ROOT / "reports" / "metrics.json").write_text(json.dumps(report, indent=2) + "\n")
     (ROOT / "reports" / "model_comparison.json").write_text(json.dumps(comparison, indent=2) + "\n")
